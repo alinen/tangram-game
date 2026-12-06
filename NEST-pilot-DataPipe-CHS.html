@@ -180,7 +180,7 @@
   // ---------------------------
   var device_selection = {
   type: jsPsychVideoButtonResponse, 
-  stimulus: ['puzzles/video/puzzle-trackpad-or-mouse.mp4'],
+  stimulus: ['puzzles/video_new/puzzle-trackpad-or-mouse.mp4'],
   autoplay: true,
     trial_ends_after_video: false,
     response_ends_trial: true,
@@ -239,7 +239,7 @@
       `;
     },
     data: { trial_name: "device_selection" }
-  };
+  }; 
 
 // ---------------------------
 // Device-specific tutorial video
@@ -252,17 +252,19 @@
     response_allowed_while_playing: false, 
     choices: ["Next"],
     stimulus: function() {
-      var last_trial = jsPsych.data.get().filter({ trial_name: "device_selection" }).values()[0];
+      var last_trial = jsPsych.data.get()
+      .filter({ trial_name: "device_selection" })
+      .values()[0];
       
       // Index 0 is 'Mouse', Index 1 is 'Trackpad'
       if (last_trial && last_trial.response === 0) {
-        return ['puzzles/video/puzzle_mouse_tutorial_716.mp4']; 
+        return ['puzzles/video_new/puzzle_mouse_tutorial_716.mp4']; 
       } else {
-        return ['puzzles/video/puzzle_trackpad_tutorial_716.mp4']; 
+        return ['puzzles/video_new/puzzle_trackpad_tutorial_717.mp4']; 
       }
     },
     width: window.innerWidth,
-    height: window.innerHeight, 
+    height: window.innerHeight,
     css_classes: ['fit-video']
   }; 
 
@@ -270,12 +272,12 @@
   // ---------------------------
   // Task Orientation Videos
   // ---------------------------
-  var task_video_1 = {
+   var task_video_1 = {
     type: jsPsychVideoKeyboardResponse,
     autoplay: true,
     trial_ends_after_video: true,
     choices: "NO_KEYS",
-    stimulus: ['puzzles/video/puzzle_orientation_video1_720_2.mp4'],
+    stimulus: ['puzzles/video_new/puzzle_orientation_video1_720_2.mp4'],
     width: window.innerWidth,
     height: window.innerHeight,
     css_classes: ['fit-video']
@@ -288,7 +290,7 @@
     response_ends_trial: true,
     response_allowed_while_playing: false,
     choices: ['Next'],
-    stimulus: ['puzzles/video/puzzle_orientation_video2_new.mp4'],
+    stimulus: ['puzzles/video_new/puzzle_orientation_video2_new.mp4'],
     width: window.innerWidth,
     height: window.innerHeight,
     css_classes: ['fit-video']
@@ -301,7 +303,7 @@
     response_ends_trial: true,
     response_allowed_while_playing: false,
     choices: ['Next'],
-    stimulus: ['puzzles/video/puzzle_orientation_video3_control_new.mp4'],
+    stimulus: ['puzzles/video_new/puzzle_orientation_video3_control_new.mp4'],
     width: window.innerWidth,
     height: window.innerHeight,
     css_classes: ['fit-video']
@@ -518,6 +520,65 @@ var puzzles = [
     css_classes: ['fit-video']
   }; 
 
+  // ---------------------------
+  // Parent self-efficacy rating 
+  // ---------------------------
+  var parent_efficacy = {
+    type: jsPsychHtmlSliderResponse,
+    stimulus: `
+        <style>
+          #jspsych-content {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+          }
+
+          #jspsych-html-slider-response-wrapper {
+            width: 750px;
+            text-align: center;
+          }
+
+          .jspsych-slider {
+            height: 20px;
+          }
+
+          .jspsych-html-slider-response-labels {
+            margin-top: 20px;
+          }
+
+          .jspsych-html-slider-response-labels span {
+            font-size: 24px;
+          }
+
+          #jspsych-html-slider-response-next {
+            display: block;
+            margin: 80px auto 0;
+          }
+        </style>
+
+        <div>
+          <p style="font-size:32px; max-width:900px; line-height:1.4;">
+            Parent, how confident do you feel in your ability to help your child
+            regulate their thoughts, feelings, and behaviors right now?
+          </p>
+        </div>
+      `,
+    require_movement: true,
+    min: 1,
+    max: 10,
+    step: 1,
+    slider_start: 5,
+    slider_width: 700,
+    labels: [
+      "Not Confident",
+      "Very Confident"
+    ],
+    button_label: 'Next',
+    data: { trial_name: "parent_efficacy" }
+  }; 
+
 // ---------------------------
 // Celebration Screen
 // ---------------------------
@@ -569,7 +630,7 @@ var mood_booster = {
   response_ends_trial: true,
   response_allowed_while_playing: false, 
   choices: ['Next'],
-  stimulus: ['puzzles/video/MoodVideo-short.mp4'], 
+  stimulus: ['puzzles/video_new/MoodVideo-short.mp4'], 
   width: window.innerWidth,
   height: window.innerHeight,
   css_classes: ['fit-video'],
@@ -659,13 +720,11 @@ var mood_booster = {
     tutorial2,
     task_video_3,
     puzzles[0], 
-    child_rate,
     puzzles[1], 
-    child_rate,
     puzzles[2], 
-    child_rate,
     puzzles[3], 
     child_rate, 
+    parent_efficacy,
     celebration,
     mood_booster,
     keep_option,
