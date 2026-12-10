@@ -521,11 +521,18 @@ var puzzles = [
   }; 
 
   // ---------------------------
-  // Parent self-efficacy rating 
+  // Helper: Likert scale builder
   // ---------------------------
-  var parent_efficacy = {
-    type: jsPsychHtmlSliderResponse,
-    stimulus: `
+  function makeLikert(question, options, trial_name) {
+    var likert_response = null;
+
+    var buttonsHTML = options.map(function(o) {
+      return '<button type="button" class="jspsych-btn likert-option" data-value="' + o.value + '">' + o.label + '</button>';
+    }).join('');
+
+    return {
+      type: jsPsychHtmlButtonResponse,
+      stimulus: `
         <style>
           #jspsych-content {
             height: 100vh;
@@ -534,52 +541,100 @@ var puzzles = [
             justify-content: center;
             align-items: center;
           }
-
-          #jspsych-html-slider-response-wrapper {
-            width: 750px;
-            text-align: center;
+          #jspsych-html-button-response-btngroup {
+            margin-top: 60px;
           }
-
-          .jspsych-slider {
-            height: 20px;
+          .likert-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
           }
-
-          .jspsych-html-slider-response-labels {
-            margin-top: 20px;
+          .likert-option {
+            min-width: 120px;
+            font-size: 21px !important;
+            padding: 14px 18px !important;
+            white-space: nowrap;
           }
-
-          .jspsych-html-slider-response-labels span {
-            font-size: 32px;
-            font-weight: bold;
-            color: #d9534f;
-          } 
-
-          #jspsych-html-slider-response-next {
-            display: block;
-            margin: 80px auto 0;
+          .likert-option.selected {
+            box-shadow: 0 0 0 4px #f5a623;
+            background: #fff7e6;
           }
         </style>
-
         <div>
-          <p style="font-size:32px; max-width:900px; line-height:1.4;">
-            Parent, how confident do you feel in your ability to help your child
-            regulate their thoughts, feelings, and behaviors right now?
+          <p style="font-size: 32px; font-weight: 500; max-width: 900px; line-height: 1.4; margin: 0 auto 40px;">
+            ${question}
           </p>
+          <div class="likert-row">${buttonsHTML}</div>
         </div>
       `,
-    require_movement: true,
-    min: 1,
-    max: 10,
-    step: 1,
-    slider_start: 5,
-    slider_width: 700,
-    labels: [
-      "Not Confident",
-      "Very Confident"
+      choices: ['Next'],
+      on_load: function() {
+        likert_response = null;
+
+        const nextButton = document.querySelector('#jspsych-html-button-response-btngroup button');
+        if (nextButton) {
+          nextButton.disabled = true;
+        }
+
+        document.querySelectorAll('.likert-option').forEach(function(option) {
+          option.addEventListener('click', function() {
+            document.querySelectorAll('.likert-option').forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+            likert_response = {
+              value: parseInt(this.getAttribute('data-value')),
+              label: this.textContent.trim()
+            };
+            if (nextButton) {
+              nextButton.disabled = false;
+            }
+          });
+        });
+      },
+      on_finish: function(data) {
+        data.likert_response = likert_response ? likert_response.value : null;
+        data.likert_label = likert_response ? likert_response.label : null;
+      },
+      data: { trial_name: trial_name }
+    };
+  }
+
+  // Child Persistence 
+  var child_persistence = makeLikert(
+    "Child, how much would you want to play another puzzle like this?",
+    [
+      { value: 3, label: "Definitely" },
+      { value: 2, label: "Maybe" },
+      { value: 1, label: "No" }
     ],
-    button_label: 'Next',
-    data: { trial_name: "parent_efficacy" }
-  }; 
+    "child_persistence"
+  );
+
+  // Parent Rated Frustration 
+  var typical_frustration = makeLikert(
+    "My child gets frustrated in daily life when their goals are blocked.”,
+    [
+      { value: 1, label: "Almost Never" },
+      { value: 2, label: "Sometimes" },
+      { value: 3, label: "About Half the Time" },
+      { value: 4, label: "Most of The Time" },
+      { value: 5, label: "Almost Always" }
+    ],
+    "typical_frustration"
+  );
+
+  // Parent Efficacy 
+  var parent_efficacy = makeLikert(
+    "Parent, how confident do you feel in your ability to help your child regulate their thoughts, feelings, and behaviors right now?",
+    [
+      { value: 1, label: "Not At All Confident" },
+      { value: 2, label: "A Little Confident" },
+      { value: 3, label: "Neutral" },
+      { value: 4, label: "Confident" },
+      { value: 5, label: "Extremely Confident" }
+    ],
+    "parent_efficacy"
+  ); 
 
 // ---------------------------
 // Celebration Screen
@@ -726,6 +781,8 @@ var mood_booster = {
     puzzles[2], 
     puzzles[3], 
     child_rate, 
+    child_persistence,
+    typical_frustration,
     parent_efficacy,
     celebration,
     mood_booster,
